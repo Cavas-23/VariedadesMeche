@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meche Beauty | Gestión de Productos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="logo-container animate__animated animate__fadeInDown">
+            <i class="fas fa-spa logo-icon pulse-effect"></i>
+            <h1 class="logo-text">Variedades Meche</h1>
+        </div>
+        <div class="search-container animate__animated animate__fadeInDown animate__delay-1s">
+            <div class="search-box">
+                <input type="text" id="busqueda" placeholder="Buscar productos..." oninput="filtrarProductos()">
+                <button onclick="filtrarProductos()"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="cart-icon" onclick="toggleCart()">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-counter">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="category-filters animate__animated animate__fadeIn animate__delay-2s">
+            <button class="filter-btn active" data-category="all">Todos</button>
+            <button class="filter-btn" data-category="hair">Cabello</button>
+            <button class="filter-btn" data-category="makeup">Maquillaje</button>
+            <button class="filter-btn" data-category="skincare">Cuidado Facial</button>
+            <button class="filter-btn" data-category="tools">Herramientas</button>
+        </div>
+
+        <div id="productos" class="products-grid"></div>
+    </main>
+
+    <!-- Modal del Carrito -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-shopping-cart"></i> Tu Carrito</h2>
+                <span class="close-modal" onclick="toggleCart()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <ul id="lista-carrito"></ul>
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Total venta:</span>
+                        <span>$<span id="total">0.00</span></span>
+                    </div>
+                    <div class="summary-row highlight">
+                        <span>Ganancia estimada:</span>
+                        <span>$<span id="ganancia">0.00</span></span>
+                    </div>
+                    <button class="checkout-btn" onclick="finalizarVenta()">
+                        <i class="fas fa-check-circle"></i> Finalizar Compra
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para añadir producto -->
+    <div id="add-product-modal" class="modal" style="display: none;">
+        <div class="modal-content animate__animated animate__fadeInUp">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Añadir Nuevo Producto</h2>
+                <span class="close-modal" onclick="closeAddProductModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="add-product-form" onsubmit="addNewProduct(event); return false;">
+                    <div class="form-group">
+                        <label>Nombre del Producto</label>
+                        <input type="text" id="new-product-name" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Precio Compra ($)</label>
+                            <input type="number" id="new-product-buy" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio Venta ($)</label>
+                            <input type="number" id="new-product-sell" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Stock Inicial</label>
+                            <input type="number" id="new-product-stock" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoría</label>
+                            <select id="new-product-category" required>
+                                <option value="hair">Cabello</option>
+                                <option value="makeup">Maquillaje</option>
+                                <option value="skincare">Cuidado Facial</option>
+                                <option value="tools">Herramientas</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                            <input type="checkbox" id="new-product-featured">
+                            <label for="new-product-featured" style="margin: 0;">Producto Destacado</label>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <input type="checkbox" id="new-product-new">
+                            <label for="new-product-new" style="margin: 0;">Producto Nuevo</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="button" class="img-upload-btn" onclick="selectImageForNewProduct()">
+                            <i class="fas fa-image"></i> Seleccionar Imagen
+                        </button>
+                        <input type="hidden" id="new-product-image">
+                        <div id="image-preview-container" style="margin-top: 1rem;"></div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-cancel" onclick="closeAddProductModal()">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-save"></i> Guardar Producto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input oculto para imágenes -->
+    <input type="file" id="file-input" style="display: none;" accept="image/*">
+
+    <!-- Botón flotante para añadir producto -->
+    <button class="float-btn animate__animated animate__bounceIn animate__delay-3s" onclick="showAddProductForm()">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>
